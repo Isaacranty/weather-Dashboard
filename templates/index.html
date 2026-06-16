@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+    <title>Weather Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>Weather Dashboard</h1>
+    <form method="POST">
+        <input type="text" name="city" placeholder="Enter city">
+        <button type="submit">Get Weather</button>
+    </form>
+
+    {% if weather %}
+        <h2>Current Weather in {{ city }}</h2>
+        <p>Temperature: {{ weather.main.temp }} °C</p>
+        <p>Condition: {{ weather.weather[0].description }}</p>
+        <p>Humidity: {{ weather.main.humidity }}%</p>
+    {% endif %}
+
+    {% if forecast %}
+        <h2>5-Day Forecast</h2>
+        <canvas id="forecastChart"></canvas>
+        <script>
+            const labels = [
+                {% for item in forecast.list %}
+                    "{{ item.dt_txt }}",
+                {% endfor %}
+            ];
+            const temps = [
+                {% for item in forecast.list %}
+                    {{ item.main.temp }},
+                {% endfor %}
+            ];
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Temperature (°C)',
+                        data: temps,
+                        borderColor: 'blue',
+                        fill: false
+                    }]
+                }
+            });
+        </script>
+    {% endif %}
+</body>
+</html>
